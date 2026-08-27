@@ -24,6 +24,7 @@ use Kanboard\Console\TaskTriggerCommand;
 use Kanboard\Console\TransitionExportCommand;
 use Kanboard\Console\VersionCommand;
 use Kanboard\Console\WorkerCommand;
+use Kanboard\Console\AssetPrecompressCommand;
 use Kanboard\Console\CssCommand;
 use Kanboard\Console\JsCommand;
 use Pimple\Container;
@@ -71,6 +72,7 @@ class CommandProvider implements ServiceProviderInterface
         $application->add(new VersionCommand($container));
         $application->add(new CssCommand($container));
         $application->add(new JsCommand($container));
+        $application->add(new AssetPrecompressCommand($container));
 
         $container['cli'] = $application;
         return $container;
