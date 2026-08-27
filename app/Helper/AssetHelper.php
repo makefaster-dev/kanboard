@@ -42,6 +42,33 @@ class AssetHelper extends Base
     }
 
     /**
+     * Inline a stylesheet asset into the document
+     *
+     * Removes a blocking fetch from the critical rendering path. Relative
+     * url() references are rewritten to absolute paths since the inlined
+     * rules no longer resolve against the stylesheet's directory.
+     *
+     * @param  string $filename Filename
+     * @return string
+     */
+    public function inlineCss($filename)
+    {
+        $dir = dirname(__DIR__, 2);
+        $css = file_get_contents($dir.'/'.$filename);
+        $base = $this->helper->url->dir().dirname($filename).'/';
+
+        $css = preg_replace_callback('/url\((["\']?)(?!["\']?(?:data:|https?:|\/))([^)"\']+)\1\)/', function ($matches) use ($base) {
+            $path = $base.$matches[2];
+            while (strpos($path, '/../') !== false) {
+                $path = preg_replace('#[^/]+/\.\./#', '', $path, 1);
+            }
+            return 'url('.$matches[1].$path.$matches[1].')';
+        }, $css);
+
+        return '<style>'.$css.'</style>';
+    }
+
+    /**
      * Get custom css
      *
      * @access public
