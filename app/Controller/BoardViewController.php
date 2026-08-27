@@ -32,6 +32,16 @@ class BoardViewController extends BaseController
             ->getExtendedQuery()
             ->eq(TaskModel::TABLE.'.is_active', TaskModel::STATUS_OPEN);
 
+        // The public board is read-only and auto-refreshed on an interval, so
+        // the HTML can be reused by the browser for that same interval instead
+        // of being re-rendered on every visit. "private" keeps it out of
+        // shared caches (the response carries a session cookie).
+        $refreshInterval = (int) $this->configModel->get('board_public_refresh_interval', 60);
+        $this->response
+            ->withHeader('Pragma', 'cache')
+            ->withHeader('Expires', gmdate('D, d M Y H:i:s', time() + $refreshInterval).' GMT')
+            ->withHeader('Cache-Control', 'private, max-age='.$refreshInterval);
+
         $this->response->html($this->helper->layout->app('board/view_public', array(
             'project' => $project,
             'swimlanes' => $this->boardFormatter
